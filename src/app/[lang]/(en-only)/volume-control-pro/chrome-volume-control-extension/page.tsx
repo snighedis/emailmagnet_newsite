@@ -19,7 +19,7 @@ import { createMetadata } from "@/lib/metadata";
 export const metadata = createMetadata({
   title: "Chrome Volume Control Extension: 3 Compared",
   description:
-    "Volume Control PRO, Volume Master and Volume Control for Google Chrome side by side: boost limit, per-tab levels, sound modes, price and size, from their listings.",
+    "Volume Control PRO, Volume Master and Volume Control for Google Chrome compared on boost, per-tab levels, sound modes, price and size, from their listings.",
   path: "/volume-control-pro/chrome-volume-control-extension",
 });
 

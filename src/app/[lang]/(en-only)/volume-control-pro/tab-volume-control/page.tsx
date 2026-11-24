@@ -11,7 +11,7 @@ import { createMetadata } from "@/lib/metadata";
 export const metadata = createMetadata({
   title: "Tab Volume Control for Chrome",
   description:
-    "Change the volume of the Chrome tab you are on, up to 600%, with Volume Control PRO: what changes per tab, what does not, and when another extension fits better.",
+    "Change the volume of the Chrome tab you are on, up to 600%, with Volume Control PRO: what changes per tab, what does not, and when another extension fits.",
   path: "/volume-control-pro/tab-volume-control",
 });
 

@@ -245,6 +245,8 @@ export function buildItemListSchema(
  * The four jobs the studio automates (the home's "What we automate"), one Service
  * each, so search and AI assistants read what is sold, not only who sells it.
  * Names and descriptions are the visible copy of the page, in its language.
+ * No inLanguage: schema.org does not define it on Service (Ahrefs flagged it,
+ * 22 Nov 2026); the page's WebSite/WebPage nodes carry the language.
  */
 export function buildServicesSchema(
   items: Array<{ title: string; does: string }>,
@@ -258,7 +260,6 @@ export function buildServicesSchema(
       name: item.title.replace(/\.$/, ""),
       description: item.does,
       serviceType: "Custom software and automation for small businesses",
-      inLanguage: lang,
       url,
       provider: { "@type": "Organization", name: siteConfig.companyName, url: base },
     })),
@@ -277,7 +278,6 @@ export function buildServicePageSchema(
     description: service.description,
     serviceType: "Custom software and automation for small businesses",
     areaServed: { "@type": "Country", name: "Italy" },
-    inLanguage: lang,
     url: `${base}${localizedHref(lang, service.path)}`,
     provider: { "@type": "Organization", name: siteConfig.companyName, url: base },
   };
