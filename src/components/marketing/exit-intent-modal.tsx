@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { Download, MenuClose } from "@/components/ui/icons";
@@ -18,6 +19,9 @@ import {
 } from "@/lib/exit-intent";
 
 const LEAD_MAGNET_PATH = "/lead-magnets/cold-outreach-compliance-checklist.pdf";
+// The checklist's one page, rendered from the PDF (pdftoppm, 110 dpi): the modal shows
+// what the visitor gets instead of describing it.
+const LEAD_MAGNET_PREVIEW = "/lead-magnets/cold-outreach-compliance-checklist.png";
 const ARM_DELAY_MS = 4000;
 // Pages where an exit-intent capture would be redundant or unwelcome.
 // The lead magnet is an EmailMagnet guide for the products' English audience:
@@ -42,6 +46,7 @@ export function ExitIntentModal() {
   const [state, setState] = useState<FormState>("idle");
   const [message, setMessage] = useState("");
   const firedRef = useRef(false);
+  const emailRef = useRef<HTMLInputElement>(null);
 
   const excluded =
     lang !== "en" ||
@@ -108,68 +113,93 @@ export function ExitIntentModal() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[70] bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
+        {/*
+          The checklist's page beside the form: the picture is the PDF itself, whole, on a
+          muted field (a tone step, no line). Focus opens on the email field, not on the
+          close button, so the dialog does not greet the visitor with a focus ring.
+        */}
         <Dialog.Content
           aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            emailRef.current?.focus();
+          }}
           className={cn(
-            "fixed top-1/2 left-1/2 z-[70] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2",
-            "bg-background text-ink p-7 shadow-xl sm:p-9",
+            "fixed top-1/2 left-1/2 z-[70] w-[calc(100%-2rem)] max-w-[52rem] -translate-x-1/2 -translate-y-1/2",
+            "bg-background text-ink grid shadow-xl sm:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]", // taste-skill-ignore: a dialog really floats
             "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none",
           )}
         >
-          <Dialog.Close
-            className="text-ink hover:text-ink-soft absolute top-3 right-3 flex h-10 w-10 items-center justify-center transition-colors"
-            aria-label={copy.closeAria}
-          >
-            <MenuClose className="size-5" />
-          </Dialog.Close>
+          <div className="bg-surface-muted hidden items-center justify-center p-7 sm:flex">
+            <Image
+              src={LEAD_MAGNET_PREVIEW}
+              alt={copy.previewAlt}
+              width={910}
+              height={1287}
+              sizes="248px"
+              className="h-auto w-full"
+            />
+          </div>
 
-          {state === "success" ? (
-            <div>
-              <Dialog.Title className="t-3 pr-8">{copy.successTitle}</Dialog.Title>
-              <p className="t-body mt-3">{copy.successBody}</p>
-              <Button asChild size="xl" className="mt-6 w-full">
-                <a href={LEAD_MAGNET_PATH} target="_blank" rel="noopener noreferrer" download>
-                  {copy.download}
-                  <Download className="h-4 w-4" />
-                </a>
-              </Button>
-            </div>
-          ) : (
-            <>
-              <Dialog.Title className="t-3 pr-8">{copy.title}</Dialog.Title>
-              <p className="t-body mt-3">{copy.body}</p>
+          <div className="relative p-7 sm:p-10">
+            <Dialog.Close
+              className="text-ink hover:text-ink-soft absolute top-3 right-3 flex h-10 w-10 items-center justify-center transition-colors"
+              aria-label={copy.closeAria}
+            >
+              <MenuClose className="size-5" />
+            </Dialog.Close>
 
-              <form onSubmit={onSubmit} className="mt-6 space-y-3">
-                <Input
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder={copy.emailPlaceholder}
-                  aria-label={copy.emailAria}
-                  aria-invalid={state === "error"}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={state === "loading"}
-                  className="h-12 rounded-none text-base"
-                />
-                <Button type="submit" size="xl" className="w-full" disabled={state === "loading"}>
-                  {state === "loading" ? copy.sending : copy.submit}
+            {state === "success" ? (
+              <div className="flex h-full flex-col justify-center">
+                <Dialog.Title className="t-3 pr-10">{copy.successTitle}</Dialog.Title>
+                <p className="t-body mt-4">{copy.successBody}</p>
+                <Button asChild size="xl" className="mt-8 w-full">
+                  <a href={LEAD_MAGNET_PATH} target="_blank" rel="noopener noreferrer" download>
+                    {copy.download}
+                    <Download className="h-4 w-4" />
+                  </a>
                 </Button>
-              </form>
+              </div>
+            ) : (
+              <>
+                <Dialog.Title className="t-3 pr-10">{copy.title}</Dialog.Title>
+                <p className="t-body mt-4">{copy.body}</p>
 
-              {state === "error" ? (
-                <p className="text-destructive mt-2 text-sm">{message}</p>
-              ) : null}
+                <form onSubmit={onSubmit} className="mt-8 space-y-3">
+                  <Input
+                    ref={emailRef}
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder={copy.emailPlaceholder}
+                    aria-label={copy.emailAria}
+                    aria-invalid={state === "error"}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={state === "loading"}
+                    className="h-12 rounded-none px-4 text-base md:text-base"
+                  />
+                  <Button type="submit" size="xl" className="w-full" disabled={state === "loading"}>
+                    {state === "loading" ? copy.sending : copy.submit}
+                  </Button>
+                </form>
 
-              <p className="mt-4 text-sm leading-6">
-                {copy.consent.before}{" "}
-                <LocaleLink href="/privacy" className="text-link">
-                  {copy.consent.link}
-                </LocaleLink>
-                {copy.consent.after}
-              </p>
-            </>
-          )}
+                {state === "error" ? (
+                  <p role="alert" className="text-destructive mt-2 text-sm">
+                    {message}
+                  </p>
+                ) : null}
+
+                <p className="text-muted-foreground mt-5 text-sm leading-6">
+                  {copy.consent.before}{" "}
+                  <LocaleLink href="/privacy" className="text-link">
+                    {copy.consent.link}
+                  </LocaleLink>
+                  {copy.consent.after}
+                </p>
+              </>
+            )}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

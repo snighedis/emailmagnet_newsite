@@ -74,6 +74,7 @@ export const common: CommonCopy = {
     closeAria: "Chiudi",
     title: "Prima di andare, scarica la checklist sulla conformità",
     body: "La checklist GDPR e CAN-SPAM che usiamo per trasformare le email estratte in liste a cui puoi davvero scrivere. Ricevi il PDF e unisciti a commerciali, recruiter e team growth che valutano EmailMagnet 5.0★.",
+    previewAlt: "La pagina della checklist: sei passaggi, ognuno con due caselle da spuntare",
     emailPlaceholder: "tu@azienda.com",
     emailAria: "Indirizzo email",
     sending: "Invio in corso…",

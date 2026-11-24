@@ -76,12 +76,13 @@ export const common = {
   },
   exitIntent: {
     closeAria: "Close",
-    title: "Before you go, grab the compliance checklist",
-    body: "The GDPR & CAN-SPAM checklist we use to turn raw email extraction into lists you can actually send to. Get the PDF and join the sales reps, recruiters, and growth teams who rate EmailMagnet 5.0★.",
+    title: "The outreach compliance checklist",
+    body: "One page, six steps to check before you email a list you built with EmailMagnet, from the source of each address to how long you keep it. GDPR and CAN-SPAM aware.",
+    previewAlt: "The checklist's page: six steps, each with two boxes to tick",
     emailPlaceholder: "you@company.com",
     emailAria: "Email address",
     sending: "Sending…",
-    submit: "Send me the checklist",
+    submit: "Get the checklist",
     genericError: "Something went wrong, please try again.",
     tooMany: "Too many signups, please try again in a little while",
     consent: {
@@ -157,7 +158,7 @@ export const common = {
     emailPlaceholder: "you@company.com",
     emailAria: "Email address",
     sending: "Sending…",
-    submit: "Send me the checklist",
+    submit: "Get the checklist",
     consent: "We'll email you occasional guides and product updates. No spam, unsubscribe anytime.",
     successTitle: "Your checklist is ready",
     successBody:
