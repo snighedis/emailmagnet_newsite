@@ -390,6 +390,33 @@ body:has([data-home-hero]) header .brand-wordmark {
   }
 }
 
+/* Blog reading progress (reading-progress.tsx): the bar grows on the page's own
+   scroll timeline, so scrolling runs no script. Browsers without scroll
+   timelines get the component's script fallback instead; with reduced motion
+   the bar stays empty. animation-timeline comes after the shorthand, which
+   would otherwise reset it. */
+.reading-progress {
+  transform: scaleX(0);
+}
+
+@keyframes reading-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .reading-progress {
+      animation: reading-progress-grow auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Blog article typography — measure, rhythm, and rich-content styling for the
    MDX body rendered on /blog/[slug]. Headings keep Newsreader via the base layer.
