@@ -31,7 +31,7 @@ export function PrivacyBody() {
   return (
     <>
       <p className="mt-6 leading-8 text-stone-600">
-        Ultimo aggiornamento: 18 novembre 2026. La presente Informativa descrive come Dentoku Dev
+        Ultimo aggiornamento: 6 dicembre 2026. La presente Informativa descrive come Dentoku Dev
         (“noi”) tratta i dati personali quando visiti dentokudev.com, acquisti o usi EmailMagnet, o
         ci affidi servizi di consulenza digitale. È resa ai sensi dell’art. 13 del Regolamento (UE)
         2016/679 (“GDPR”) e del Codice in materia di protezione dei dati personali (D.Lgs.
@@ -377,7 +377,11 @@ export function PrivacyBody() {
           versione dell’estensione, alla lingua dell’interfaccia del tuo browser e a un
           identificativo casuale generato al momento dell’installazione. Tale identificativo non è
           derivato da te né dal tuo dispositivo ed è usato solo per contare le installazioni
-          distinte. Questi eventi non includono mai URL di pagine, indirizzi email estratti,
+          distinte. Quando un’analisi non trova indirizzi, l’evento può indicare anche il tipo di
+          pagina, calcolato nel tuo browser e scelto da un breve elenco fisso: social network,
+          pagina di risultati di ricerca, mappa, casella di webmail, pagina con solo un modulo di
+          contatto, pagina quasi vuota, oppure pagina di un sito con o senza un link alla sua
+          pagina dei contatti. Questi eventi non includono mai URL di pagine, indirizzi email estratti,
           contenuti delle pagine o dati personali. Non usiamo servizi di analisi di terze parti e
           non vendiamo né condividiamo questi dati.
         </p>

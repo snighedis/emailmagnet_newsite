@@ -17,7 +17,7 @@ export function PrivacyBody() {
   return (
     <>
       <p className="mt-6 leading-8 text-stone-600">
-        Last updated: November 18, 2026. This Privacy Policy describes how Dentoku Dev (&quot;we&quot;,
+        Last updated: December 6, 2026. This Privacy Policy describes how Dentoku Dev (&quot;we&quot;,
         &quot;us&quot;, or &quot;our&quot;) processes personal data when you visit dentokudev.com, purchase or
         use EmailMagnet, or engage us for digital consulting services. It is issued pursuant to
         Art. 13 of Regulation (EU) 2016/679 (&quot;GDPR&quot;) and the Italian Personal Data Protection
@@ -390,7 +390,11 @@ export function PrivacyBody() {
           the popup was opened, that a scan found results, or that the upgrade page was viewed),
           together with the extension version, your browser&apos;s interface language, and a
           random identifier generated at installation. That identifier is not derived from you
-          or your device and is used solely to count distinct installations. These events never
+          or your device and is used solely to count distinct installations. When a scan finds no
+          addresses, the event can also say what kind of page it was, worked out inside your
+          browser and chosen from a short fixed list: a social network, a search results page, a
+          map, a webmail inbox, a page with only a contact form, a nearly empty page, or a website
+          page with or without a link to its contact page. These events never
           include page URLs, extracted email addresses, page content, or any personal data. We
           use no third-party analytics services, and we neither sell nor share this data.
         </p>
