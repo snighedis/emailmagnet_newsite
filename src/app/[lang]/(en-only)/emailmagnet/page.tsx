@@ -39,7 +39,7 @@ function FiveStars() {
 export const metadata = createMetadata({
   title: "EmailMagnet Chrome Email Extractor",
   description:
-    "Collect public business emails while researching websites in Chrome, review detected contacts, and export CSV or TXT lists with EmailMagnet.",
+    "Extract emails from websites and lists of URLs in Chrome. Free to start, PRO for a one-time $19 payment, no subscription.",
   path: "/emailmagnet",
 });
 
@@ -55,6 +55,18 @@ const comparison = [
   {
     manual: "Lose track of where an address came from once the copying gets long.",
     withIt: "Collect only from the sites you are reviewing, so the source stays in view.",
+  },
+];
+
+/** PRO against the yearly plans of the other URL-list scanners, as the live store listing words it. */
+const priceComparison = [
+  {
+    subscription: "About $60 to $120 a year, for other extensions that scan lists of URLs.",
+    once: "$19, once. Lifetime access.",
+  },
+  {
+    subscription: "Renews every year until you cancel it.",
+    once: "Nothing to renew, nothing to cancel.",
   },
 ];
 
@@ -284,6 +296,38 @@ export default function EmailMagnetPage() {
             pricing page
           </LocaleLink>
           .
+        </p>
+      </SideSection>
+
+      <SideSection
+        id="one-time-payment"
+        title="An email extractor with a one-time payment"
+        lead="PRO costs $19, once: lifetime access, no subscription, nothing to cancel."
+      >
+        <table className="t-body text-ink w-full border-separate border-spacing-y-2 text-left">
+          <caption className="sr-only">A yearly subscription and EmailMagnet PRO</caption>
+          <thead className="max-md:sr-only">
+            <tr>
+              <th scope="col" className="t-lead px-5 pb-2 font-semibold md:w-1/2">
+                A yearly subscription
+              </th>
+              <th scope="col" className="t-lead px-5 pb-2 font-semibold">
+                EmailMagnet PRO
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {priceComparison.map((row) => (
+              <tr key={row.once} className="max-md:flex max-md:flex-col">
+                <td className="bg-surface-muted px-5 py-5 align-top">{row.subscription}</td>
+                <td className="bg-brand px-5 py-5 align-top font-medium">{row.once}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="t-body text-ink mt-6 max-w-[60ch]">
+          Try PRO free for 7 days first, with no card and no sign-up. When the trial ends, EmailMagnet keeps
+          working on the free plan and nothing you found is lost.
         </p>
       </SideSection>
 
