@@ -72,7 +72,10 @@ export function SiteFooter({ copy }: { copy: ChromeCopy }) {
             </Link>
             <CookiePreferencesButton className="text-link hover:text-white" />
           </div>
-          <p>{common.footer.copyright}</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <p>{common.footer.copyright}</p>
+            <p>{siteConfig.vatLine}</p>
+          </div>
         </div>
       </div>
     </footer>

@@ -38,6 +38,9 @@ export type ProductItem = {
 export const siteConfig = {
   name: "Dentoku Dev",
   companyName: "Dentoku Dev",
+  // Shown in the footer of every page, the same in both languages (Italian law
+  // asks for it on the site; the legal pages and schema.ts carry it too).
+  vatLine: "P.IVA 13625480960",
   url: "https://www.dentokudev.com",
   logo: "/brand/dentoku-dev-logo-256.png",
   // The link preview, one per language: made by scripts/social-preview/make.mjs.
