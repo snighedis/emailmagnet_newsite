@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -5,31 +6,25 @@ import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import { Button } from "@/components/ui/button";
 import { FramedPhoto, RelatedLinks, d } from "@/components/marketing/editorial";
+import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { HomeReveal } from "@/components/marketing/home-reveal";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { ProductShowcase } from "@/components/marketing/product-showcase";
 import { getCopy, getPageCopy } from "@/copy";
 import { LeadMagnetSignup } from "@/components/marketing/lead-magnet-signup";
 import { ReadingProgress } from "@/components/marketing/reading-progress";
-import { blogPosts, getBlogPost, type BlogPost } from "@/content/blog";
+import { getBlogPost, getBlogPosts, type BlogPost } from "@/content/blog";
 import { defaultAuthor } from "@/data/authors";
 import { founderConfig, siteConfig } from "@/data/site";
 import { createMetadata } from "@/lib/metadata";
 import { formatDate } from "@/lib/dates";
-import { buildArticleSchema, buildBreadcrumbSchema } from "@/lib/schema";
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema } from "@/lib/schema";
 import { extractToc } from "@/lib/toc";
+import { hasLocale, type Locale } from "@/i18n/config";
 import { LocaleLink } from "@/i18n/locale-link";
+import { resolveLang } from "@/i18n/params";
 
-const resources = [
-  { label: "EmailMagnet Chrome email extractor", href: "/emailmagnet" },
-  { label: "EmailMagnet Free vs PRO pricing", href: "/pricing" },
-  { label: "How to extract emails with EmailMagnet", href: "/docs/getting-started" },
-  { label: "Responsible email extraction guide", href: "/docs/responsible-use" },
-];
-
-type BlogPostPageProps = {
-  params: Promise<{ slug: string }>;
-};
+type BlogPostPageProps = PageProps<"/[lang]/blog/[slug]">;
 
 function toIsoDate(value: string) {
   const parsed = new Date(value);
@@ -39,9 +34,10 @@ function toIsoDate(value: string) {
   return parsed.toISOString();
 }
 
+/** Posts of the same kind in the same language: a studio article never sends the reader to an extension guide. */
 function getRelatedPosts(current: BlogPost, count = 2): BlogPost[] {
-  return blogPosts
-    .filter((post) => post.slug !== current.slug)
+  return getBlogPosts(current.lang)
+    .filter((post) => post.slug !== current.slug && post.topic === current.topic)
     .map((post) => ({
       post,
       score: post.tags.filter((tag) => current.tags.includes(tag)).length,
@@ -60,26 +56,33 @@ const mdxComponents = {
   ),
 };
 
-export function generateStaticParams() {
-  return blogPosts.map((post) => ({ slug: post.slug }));
+/**
+ * Every English post, and in Italian only the translated ones: any other
+ * /it/blog/<slug> is a 404 at build time (dynamicParams below), so an English
+ * post is never served under an Italian URL.
+ */
+export function generateStaticParams({ params }: { params: { lang: string } }) {
+  const lang: Locale = hasLocale(params.lang) ? params.lang : "en";
+  return getBlogPosts(lang).map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({ params }: BlogPostPageProps) {
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+  const lang = await resolveLang(params);
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = getBlogPost(slug, lang);
+  const copy = getPageCopy(lang).blog.post;
 
   if (!post) {
-    return createMetadata({
-      title: "Blog post not found",
-      description: "The requested EmailMagnet blog post could not be found.",
-      path: `/blog/${slug}`,
-    });
+    return createMetadata({ ...copy.notFound, path: `/blog/${slug}`, lang });
   }
 
   const pageMetadata = createMetadata({
     title: post.title,
     description: post.description,
     path: `/blog/${post.slug}`,
+    lang,
   });
 
   const publishedTime = toIsoDate(post.date);
@@ -116,29 +119,37 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
+  const lang = await resolveLang(params);
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = getBlogPost(slug, lang);
 
   if (!post) {
     notFound();
   }
 
+  const copy = getPageCopy(lang).blog.post;
+  const topic = copy.topics[post.topic];
+  const author = copy.author;
   const toc = extractToc(post.body);
   const related = getRelatedPosts(post);
   const wasUpdated = post.updated !== post.date;
 
   return (
-    <article>
+    <article data-exit-intent={post.topic === "studio" ? "off" : undefined}>
       <ReadingProgress />
       <HomeReveal />
       <JsonLd data={buildArticleSchema(post)} />
       <JsonLd
-        data={buildBreadcrumbSchema([
-          { name: siteConfig.name, href: "/" },
-          { name: "Blog", href: "/blog" },
-          { name: post.title, href: `/blog/${post.slug}` },
-        ])}
+        data={buildBreadcrumbSchema(
+          [
+            { name: siteConfig.name, href: "/" },
+            { name: "Blog", href: "/blog" },
+            { name: post.title, href: `/blog/${post.slug}` },
+          ],
+          lang,
+        )}
       />
+      {post.faq.length > 0 ? <JsonLd data={buildFaqSchema(post.faq, lang)} /> : null}
 
       {/* The title on the column line, the byline and dates to its left, the cover
           across the page below them */}
@@ -147,20 +158,20 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <h1 className="t-article text-ink lg:col-start-2 lg:row-start-1">{post.title}</h1>
           <div data-reveal style={d(2)} className="t-body text-ink space-y-4 lg:col-start-1 lg:row-start-1 lg:self-start lg:pr-12">
             <LocaleLink href="/blog" className="text-link block w-fit font-medium">
-              All articles
+              {copy.allArticles}
             </LocaleLink>
             <p className="t-lead">{post.description}</p>
             <p>
-              By{" "}
+              {copy.by}{" "}
               <LocaleLink href={founderConfig.href} className="text-link font-medium">
                 {defaultAuthor.name}
               </LocaleLink>
               , {post.readingTime}.
               <br />
-              Published <time dateTime={post.date}>{formatDate(post.date)}</time>
+              {copy.published} <time dateTime={post.date}>{formatDate(post.date, lang)}</time>
               {wasUpdated ? (
                 <>
-                  , updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+                  , {copy.updated} <time dateTime={post.updated}>{formatDate(post.updated, lang)}</time>
                 </>
               ) : null}
               .
@@ -174,6 +185,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 frame="aspect-[3/2] lg:aspect-[21/9]"
                 eager
               />
+              {post.featuredImageCredit ? (
+                <figcaption className="text-ink mt-3 text-sm">
+                  {copy.coverCredit.label}{" "}
+                  <a href={post.featuredImageCredit.href} className="text-link" rel="noopener" target="_blank">
+                    {post.featuredImageCredit.name}
+                  </a>{" "}
+                  {copy.coverCredit.source}
+                </figcaption>
+              ) : null}
             </figure>
           ) : null}
         </div>
@@ -184,8 +204,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <div className="page-x axis gap-y-10 pb-20 md:pb-32">
           <aside className="space-y-10 lg:sticky lg:top-24 lg:self-start lg:pr-12">
             {toc.length > 1 ? (
-              <nav aria-label="Table of contents" className="space-y-3">
-                <h2 className="t-lead text-ink font-semibold">On this page</h2>
+              <nav aria-label={copy.tocLabel} className="space-y-3">
+                <h2 className="t-lead text-ink font-semibold">{copy.tocTitle}</h2>
                 <ul className="t-body text-ink space-y-2">
                   {toc.map((entry) => (
                     <li key={entry.id}>
@@ -198,9 +218,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </nav>
             ) : null}
             <div className="bg-surface-muted text-ink hidden space-y-4 p-6 lg:block">
-              <p className="t-lead font-semibold">Build your next lead list while you browse.</p>
+              <p className="t-lead font-semibold">{topic.cta.title}</p>
               <Button asChild size="lg">
-                <LocaleLink href="/emailmagnet">Try EmailMagnet free</LocaleLink>
+                <LocaleLink href={topic.cta.href}>{topic.cta.label}</LocaleLink>
               </Button>
             </div>
           </aside>
@@ -219,8 +239,30 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               />
             </div>
 
-            {/* Top-of-funnel email capture: every article offers the lead magnet. */}
-            <LeadMagnetSignup />
+            {/* The answers under the article, the same items as the FAQPage above. */}
+            {post.faq.length > 0 ? (
+              <section aria-labelledby="post-faq" className="mt-16 space-y-6">
+                <h2 id="post-faq" className="t-2 text-ink">
+                  {copy.faqTitle}
+                </h2>
+                <div className="space-y-1.5 lg:space-y-2">
+                  <FaqAccordion items={post.faq} name="post-faq" />
+                </div>
+              </section>
+            ) : null}
+
+            {/* Top-of-funnel email capture: the EmailMagnet guides offer the lead magnet. */}
+            {post.topic === "emailmagnet" ? <LeadMagnetSignup /> : null}
+
+            {/* On a phone the side card is hidden: the same call to action under the text. */}
+            {post.topic === "studio" ? (
+              <div className="bg-surface-muted text-ink mt-14 space-y-4 p-6 lg:hidden">
+                <p className="t-lead font-semibold">{topic.cta.title}</p>
+                <Button asChild size="lg">
+                  <LocaleLink href={topic.cta.href}>{topic.cta.label}</LocaleLink>
+                </Button>
+              </div>
+            ) : null}
 
             {post.tags.some((tag) => ["Compliance", "GDPR", "CAN-SPAM"].includes(tag)) ? (
               <aside className="mt-14 space-y-3">
@@ -251,24 +293,26 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             ) : null}
 
             <aside className="mt-14 space-y-3">
-              <h2 className="t-3 text-ink">Written by {defaultAuthor.name}</h2>
-              <p className="t-body text-ink">{defaultAuthor.role}</p>
-              <p className="t-body text-ink">{defaultAuthor.bio}</p>
+              <h2 className="t-3 text-ink">
+                {author.writtenBy} {defaultAuthor.name}
+              </h2>
+              <p className="t-body text-ink">{author.role}</p>
+              <p className="t-body text-ink">{author.bio}</p>
               <LocaleLink href={founderConfig.href} className="text-link text-ink inline-block text-base font-medium">
-                More about the founder
+                {author.link}
               </LocaleLink>
             </aside>
           </div>
         </div>
       </div>
 
-      {related.length > 0 ? (
-        <section className="bg-surface-muted" aria-labelledby="continue-reading">
-          <div className="page-x axis gap-y-6 pt-20 md:pt-28">
-            <h2 id="continue-reading" data-reveal className="t-2 text-ink lg:col-start-2">
-              Continue reading
-            </h2>
-          </div>
+      <section className="bg-surface-muted" aria-labelledby="continue-reading">
+        <div className="page-x axis gap-y-6 pt-20 md:pt-28">
+          <h2 id="continue-reading" data-reveal className="t-2 text-ink lg:col-start-2">
+            {related.length > 0 ? copy.continueReading : copy.resourcesTitle}
+          </h2>
+        </div>
+        {related.length > 0 ? (
           <ul className="page-x mt-12 grid gap-x-8 gap-y-14 md:grid-cols-2">
             {related.map((item, i) => (
               <li key={item.slug} data-reveal style={d(i)} className="group">
@@ -281,27 +325,42 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   </span>
                   <span className="t-body text-ink mt-2 block max-w-[52ch]">{item.description}</span>
                   <span className="t-body text-ink mt-3 block">
-                    {item.readingTime}, <time dateTime={item.date}>{formatDate(item.date)}</time>
+                    {item.readingTime}, <time dateTime={item.date}>{formatDate(item.date, lang)}</time>
                   </span>
                 </LocaleLink>
               </li>
             ))}
           </ul>
-          <div className="page-x axis pt-14 pb-20 md:pb-28">
-            <div className="lg:col-start-2">
-              <RelatedLinks title="Related resources" ariaLabel="Related Dentoku Dev pages" links={resources} />
-            </div>
+        ) : null}
+        <div className={`page-x axis pb-20 md:pb-28 ${related.length > 0 ? "pt-14" : "pt-8"}`}>
+          <div className="lg:col-start-2">
+            {related.length > 0 ? (
+              <RelatedLinks title={copy.resourcesTitle} ariaLabel={copy.resourcesLabel} links={topic.resources} />
+            ) : (
+              // The section's heading already names the list.
+              <nav aria-label={copy.resourcesLabel}>
+                <ul className="t-lead text-ink space-y-3">
+                  {topic.resources.map((link) => (
+                    <li key={link.href}>
+                      <LocaleLink href={link.href} className="text-link">
+                        {link.label}
+                      </LocaleLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
           </div>
-        </section>
-      ) : null}
+        </div>
+      </section>
 
       <ProductShowcase
-        products={getCopy("en").site.products}
-        lang="en"
-        title="More from the studio"
-        caption="We build, publish and maintain our products ourselves."
-        overviewLink={getPageCopy("en").home.products.overviewLink}
-        exclude="/emailmagnet"
+        products={getCopy(lang).site.products}
+        lang={lang}
+        title={copy.showcase.title}
+        caption={copy.showcase.caption}
+        overviewLink={getPageCopy(lang).home.products.overviewLink}
+        exclude={post.topic === "emailmagnet" ? "/emailmagnet" : undefined}
         limit={2}
       />
     </article>

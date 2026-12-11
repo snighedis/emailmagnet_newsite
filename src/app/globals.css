@@ -1484,19 +1484,6 @@ body:has([data-home-hero]) main > section:first-of-type > div:last-child {
   }
 }
 
-/* The other products at the foot of a product page (ProductShowcase with
-   `exclude`): 40% saturation at rest, full colour when pointed at or focused.
-   Touch screens, which cannot hover, keep the full colour. */
-@media (hover: hover) {
-  .tile-muted {
-    filter: saturate(0.4);
-  }
-  .group:hover .tile-muted,
-  .group:has(:focus-visible) .tile-muted {
-    filter: saturate(1);
-  }
-}
-
 /* The footer's address at display size: "@dentokudev.com" is about 7.6 times
    its font size wide, so under ~340px it shrinks to fit the column instead of
    pushing the page sideways. */

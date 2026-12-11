@@ -80,7 +80,7 @@ export function ProductShowcase({
                         alt=""
                         fill
                         sizes="(min-width: 1024px) 13rem, (min-width: 640px) 11rem, 7rem"
-                        className={`object-cover transition-[transform,filter] duration-700 ease-[var(--ease-soft)] group-hover:scale-[1.03] motion-reduce:transition-none ${exclude ? "tile-muted" : ""}`}
+                        className="object-cover transition-transform duration-700 ease-[var(--ease-soft)] group-hover:scale-[1.03] motion-reduce:transition-none"
                       />
                     ) : null}
                   </span>
