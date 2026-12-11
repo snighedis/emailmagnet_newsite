@@ -350,6 +350,7 @@ export function buildArticleSchema(post: BlogPost) {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    inLanguage: post.lang,
     headline: post.title,
     description: post.description,
     image: post.featuredImage ? `${base}${post.featuredImage}` : `${base}${siteConfig.logo}`,
@@ -378,7 +379,8 @@ export function buildArticleSchema(post: BlogPost) {
         url: `${base}${siteConfig.logo}`,
       },
     },
-    mainEntityOfPage: `${base}/blog/${post.slug}`,
+    // The post's own URL: an Italian translation lives at its /it slug.
+    mainEntityOfPage: `${base}${localizedHref(post.lang, `/blog/${post.slug}`)}`,
   };
 }
 

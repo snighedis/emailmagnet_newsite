@@ -62,10 +62,10 @@ describe("createMetadata on a page with an Italian twin", () => {
 });
 
 describe("createMetadata with lang on a page WITHOUT an Italian twin", () => {
-  const m = createMetadata({ title: "Blog", description: "d", path: "/blog", lang: "en" });
+  const m = createMetadata({ title: "Docs", description: "d", path: "/docs", lang: "en" });
 
   it("never emits an hreflang pointing at a page that does not exist", () => {
-    expect(alternates(m).canonical).toBe(`${ORIGIN}/blog`);
+    expect(alternates(m).canonical).toBe(`${ORIGIN}/docs`);
     expect(alternates(m).languages).toBeUndefined();
     expect(og(m).alternateLocale).toBeUndefined();
   });

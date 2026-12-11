@@ -21,7 +21,7 @@ export const common = {
     resourceDescriptions: {
       "/overview": "Every product and where it fits, on one page.",
       "/docs": "Setup, exports, and responsible-use guides.",
-      "/blog": "Practical guides on browser workflows.",
+      "/blog": "Practical guides on custom software and browser workflows.",
       "/faq": "Short answers on pricing, plans, and support.",
     } as Record<string, string>,
     getEmailMagnetFree: "Get EmailMagnet for free",
@@ -149,7 +149,7 @@ export const common = {
       { label: "Home", href: "/", description: "What we build, and how to start." },
       { label: "About", href: "/about", description: "Who we are and how we work." },
       { label: "Contact", href: "/contact", description: "Write to us, or count your hours." },
-      { label: "Blog", href: "/blog", description: "Guides and articles on lead research." },
+      { label: "Blog", href: "/blog", description: "Guides on custom software and lead research." },
     ],
   },
   leadMagnet: {

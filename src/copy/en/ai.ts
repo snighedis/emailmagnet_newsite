@@ -131,7 +131,7 @@ export const ai = {
       },
       {
         lead: "Support with a set fee.",
-        body: "After release you can keep us on support for a monthly fee, from €250 a month.",
+        body: "After release you can keep us on support for a fixed monthly fee, written in the proposal.",
       },
     ],
     link: { label: "Write to us", href: "/contact" },
@@ -177,19 +177,6 @@ export const ai = {
         lead: "Accounts and code in your name.",
         body: "The accounts are in your business's name and, on final payment, the code is yours: any developer can carry it on.",
       },
-    ],
-  },
-
-  // The FAQ's price ranges again, as a table: the easiest form to quote in a
-  // comparison. Same figures as the "How much does it cost?" answer.
-  pricing: {
-    heading: "What it costs",
-    lead: "Guide prices. The real price is written in the proposal, after the free first call and before you commit.",
-    columns: ["What we build", "Price"],
-    rows: [
-      ["Automating one process with AI", "€1,200 to €6,500"],
-      ["Custom software or a management tool", "€6,500 to €16,000"],
-      ["Support after release", "From €250 a month"],
     ],
   },
 

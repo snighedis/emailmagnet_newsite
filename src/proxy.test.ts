@@ -64,7 +64,7 @@ describe("proxy: Italian under /it", () => {
   });
 
   it("lets a path with no Italian twin through, for the (en-only) layout to 404", () => {
-    expect(run("/it/blog")).toMatchObject({ status: 200, next: "1", rewrite: null });
+    expect(run("/it/docs")).toMatchObject({ status: 200, next: "1", rewrite: null });
     expect(run("/it/volume-control-pro").next).toBe("1");
   });
 

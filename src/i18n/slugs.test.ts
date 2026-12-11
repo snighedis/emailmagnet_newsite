@@ -38,9 +38,12 @@ describe("italianSlugs map", () => {
   });
 
   it("refuses to build a URL for a page with no Italian twin", () => {
-    expect(hasItalianTwin("/blog")).toBe(false);
-    expect(englishToItalianPath("/blog")).toBeNull();
-    expect(() => italianUrlPath("/blog")).toThrow();
+    expect(hasItalianTwin("/docs")).toBe(false);
+    expect(englishToItalianPath("/docs")).toBeNull();
+    expect(() => italianUrlPath("/docs")).toThrow();
+    // A blog post is in Italian only once translated: the blog itself is.
+    expect(hasItalianTwin("/blog")).toBe(true);
+    expect(hasItalianTwin("/blog/what-is-emailmagnet")).toBe(false);
   });
 });
 
@@ -56,7 +59,7 @@ describe("localizedHref", () => {
   });
 
   it("keeps the English URL when the page has no Italian twin", () => {
-    expect(localizedHref("it", "/blog")).toBe("/blog");
+    expect(localizedHref("it", "/blog/what-is-emailmagnet")).toBe("/blog/what-is-emailmagnet");
     expect(localizedHref("it", "/volume-control-pro")).toBe("/volume-control-pro");
   });
 

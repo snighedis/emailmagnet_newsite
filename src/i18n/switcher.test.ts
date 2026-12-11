@@ -19,7 +19,7 @@ describe("switchTarget", () => {
   it("gives the same answer for the proxy-rewritten path seen during the server render", () => {
     expect(switchTarget("en", "/en/about")).toBe("/it/chi-siamo");
     expect(switchTarget("en", "/en")).toBe("/it");
-    expect(switchTarget("en", "/en/blog")).toBe("/it");
+    expect(switchTarget("en", "/en/docs")).toBe("/it");
     expect(switchTarget("it", "/it/about")).toBe("/about");
   });
 

@@ -25,7 +25,7 @@ describe("sitemap and the slug map agree", () => {
   });
 
   it("leaves English-only pages without alternates", () => {
-    expect(byUrl(`${ORIGIN}/blog`)?.alternates).toBeUndefined();
+    expect(byUrl(`${ORIGIN}/blog/what-is-emailmagnet`)?.alternates).toBeUndefined();
     expect(byUrl(`${ORIGIN}/emailmagnet`)?.alternates).toBeUndefined();
   });
 

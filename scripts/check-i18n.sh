@@ -44,7 +44,8 @@ check_redirect() { local got; got=$(loc "$1"); [ "$got" = "$2" ] && ok "$1 -> $2
 check_redirect /en/about /about
 check_redirect /en /
 check_redirect /it/about /it/chi-siamo
-[ "$(code /it/blog)" = "404" ] && ok "/it/blog 404 (English-only page)" || bad "/it/blog should be 404"
+[ "$(code /it/docs)" = "404" ] && ok "/it/docs 404 (English-only page)" || bad "/it/docs should be 404"
+[ "$(code /it/blog/what-is-emailmagnet)" = "404" ] && ok "/it/blog/what-is-emailmagnet 404 (untranslated post)" || bad "/it/blog/what-is-emailmagnet should be 404"
 [ "$(code /fr/x)" = "404" ] && ok "/fr/x 404" || bad "/fr/x should be 404"
 [ "$(code /nonexistent-page)" = "404" ] && ok "/nonexistent-page 404" || bad "/nonexistent-page should be 404"
 

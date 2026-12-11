@@ -47,6 +47,38 @@ function getRelatedPosts(current: BlogPost, count = 2): BlogPost[] {
     .map((entry) => entry.post);
 }
 
+/**
+ * A photograph inside a post, with its credit under it: `<Figure src alt
+ * credit href source />` in the MDX. `source` is the credit's tail in the
+ * post's language ("on Pexels." / "su Pexels.").
+ */
+function Figure({
+  src,
+  alt,
+  credit,
+  href,
+  source,
+}: {
+  src: string;
+  alt: string;
+  credit: string;
+  href: string;
+  source: string;
+}) {
+  return (
+    <figure className="my-10">
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized files under /photos, as in the Photo component */}
+      <img src={src} alt={alt} loading="lazy" decoding="async" className="!mt-0 block w-full" />
+      <figcaption className="text-ink mt-3 text-sm">
+        <a href={href} className="text-link" rel="noopener" target="_blank">
+          {credit}
+        </a>{" "}
+        {source}
+      </figcaption>
+    </figure>
+  );
+}
+
 const mdxComponents = {
   // GFM tables need a scroll container so wide comparison tables don't break the column.
   table: (props: ComponentProps<"table">) => (
@@ -54,6 +86,7 @@ const mdxComponents = {
       <table {...props} />
     </div>
   ),
+  Figure,
 };
 
 /**
@@ -242,7 +275,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             {/* The answers under the article, the same items as the FAQPage above. */}
             {post.faq.length > 0 ? (
               <section aria-labelledby="post-faq" className="mt-16 space-y-6">
-                <h2 id="post-faq" className="t-2 text-ink">
+                <h2 id="post-faq" className="t-3 text-ink">
                   {copy.faqTitle}
                 </h2>
                 <div className="space-y-1.5 lg:space-y-2">
@@ -302,17 +335,24 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 {author.link}
               </LocaleLink>
             </aside>
+
+            {/* With no related posts, the related pages close the article instead of a band of their own. */}
+            {related.length === 0 ? (
+              <div className="mt-14">
+                <RelatedLinks title={copy.resourcesTitle} ariaLabel={copy.resourcesLabel} links={topic.resources} level={2} />
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
 
-      <section className="bg-surface-muted" aria-labelledby="continue-reading">
-        <div className="page-x axis gap-y-6 pt-20 md:pt-28">
-          <h2 id="continue-reading" data-reveal className="t-2 text-ink lg:col-start-2">
-            {related.length > 0 ? copy.continueReading : copy.resourcesTitle}
-          </h2>
-        </div>
-        {related.length > 0 ? (
+      {related.length > 0 ? (
+        <section className="bg-surface-muted" aria-labelledby="continue-reading">
+          <div className="page-x axis gap-y-6 pt-20 md:pt-28">
+            <h2 id="continue-reading" data-reveal className="t-2 text-ink lg:col-start-2">
+              {copy.continueReading}
+            </h2>
+          </div>
           <ul className="page-x mt-12 grid gap-x-8 gap-y-14 md:grid-cols-2">
             {related.map((item, i) => (
               <li key={item.slug} data-reveal style={d(i)} className="group">
@@ -331,28 +371,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </li>
             ))}
           </ul>
-        ) : null}
-        <div className={`page-x axis pb-20 md:pb-28 ${related.length > 0 ? "pt-14" : "pt-8"}`}>
-          <div className="lg:col-start-2">
-            {related.length > 0 ? (
+          <div className="page-x axis pt-14 pb-20 md:pb-28">
+            <div className="lg:col-start-2">
               <RelatedLinks title={copy.resourcesTitle} ariaLabel={copy.resourcesLabel} links={topic.resources} />
-            ) : (
-              // The section's heading already names the list.
-              <nav aria-label={copy.resourcesLabel}>
-                <ul className="t-lead text-ink space-y-3">
-                  {topic.resources.map((link) => (
-                    <li key={link.href}>
-                      <LocaleLink href={link.href} className="text-link">
-                        {link.label}
-                      </LocaleLink>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <ProductShowcase
         products={getCopy(lang).site.products}

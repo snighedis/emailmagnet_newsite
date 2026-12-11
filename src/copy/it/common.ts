@@ -17,7 +17,7 @@ export const common: CommonCopy = {
     resourceDescriptions: {
       "/overview": "Tutti i prodotti e il ruolo di ciascuno, in una sola pagina.",
       "/docs": "Configurazione, esportazioni e guide all'uso responsabile.",
-      "/blog": "Guide pratiche sui flussi di lavoro nel browser.",
+      "/blog": "Guide pratiche sul software su misura per le piccole imprese.",
       "/faq": "Risposte brevi su prezzi, piani e assistenza.",
     },
     getEmailMagnetFree: "Scarica EmailMagnet gratis",
@@ -142,7 +142,7 @@ export const common: CommonCopy = {
       { label: "Home", href: "/", description: "Cosa costruiamo e come si parte." },
       { label: "Chi siamo", href: "/about", description: "Chi siamo e come lavoriamo." },
       { label: "Contatti", href: "/contact", description: "Scrivici, o conta le tue ore." },
-      { label: "Blog", href: "/blog", description: "Guide e articoli, in inglese." },
+      { label: "Blog", href: "/blog", description: "Guide e articoli sul software su misura." },
     ],
   },
   leadMagnet: {

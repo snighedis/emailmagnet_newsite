@@ -55,6 +55,9 @@ export function ExitIntentModal() {
   const trigger = useCallback(() => {
     if (firedRef.current) return;
     if (!canShowExitIntent()) return;
+    // A page can opt out in its markup: the studio's blog articles, which sell
+    // the consulting, not the EmailMagnet checklist.
+    if (document.querySelector("[data-exit-intent='off']")) return;
     firedRef.current = true;
     markExitIntentShown();
     setOpen(true);

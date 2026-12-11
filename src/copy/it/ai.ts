@@ -108,7 +108,7 @@ export const ai: AiCopy = {
       },
       {
         lead: "Assistenza a canone.",
-        body: "Dopo il rilascio puoi affidarci l’assistenza con un canone mensile, da 250 € al mese.",
+        body: "Dopo il rilascio puoi affidarci l’assistenza con un canone mensile fisso, scritto nella proposta.",
       },
     ],
     link: { label: "Scrivici", href: "/contact" },
@@ -152,17 +152,6 @@ export const ai: AiCopy = {
         lead: "Account e codice a nome tuo.",
         body: "Gli account sono intestati alla tua azienda e, con il saldo, il codice è tuo: qualsiasi sviluppatore può continuarlo.",
       },
-    ],
-  },
-
-  pricing: {
-    heading: "Quanto costa",
-    lead: "Prezzi indicativi. Il prezzo vero è scritto nella proposta, dopo la prima call gratuita e prima che tu ti impegni.",
-    columns: ["Cosa costruiamo", "Prezzo"],
-    rows: [
-      ["Automazione di un processo con l’AI", "Da 1.200 a 6.500 €"],
-      ["Software o gestionale su misura", "Da 6.500 a 16.000 €"],
-      ["Assistenza dopo il rilascio", "Da 250 € al mese"],
     ],
   },
 

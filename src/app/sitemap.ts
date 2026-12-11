@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { blogPosts } from "@/content/blog";
+import { blogPosts, getBlogPost } from "@/content/blog";
 import { lastModifiedFor } from "@/data/page-dates";
 import { productPortfolio, siteConfig } from "@/data/site";
 import { hasItalianTwin, italianSlugs, italianUrlPath } from "@/i18n/slugs";
@@ -53,8 +53,15 @@ function alternatesFor(route: string) {
   return { alternates: { languages: { en: englishUrl(path), it: italianUrl(path) } } };
 }
 
-/** `lastModified` only where a real date is known (src/data/page-dates.ts). */
-function lastModified(route: string) {
+/**
+ * `lastModified` only where a real date is known: src/data/page-dates.ts, or a
+ * blog post's own `updated` date (an Italian post's, for its Italian URL).
+ */
+function lastModified(route: string, lang: "en" | "it" = "en") {
+  if (route.startsWith("/blog/")) {
+    const post = getBlogPost(route.slice("/blog/".length), lang);
+    return post ? { lastModified: new Date(post.updated) } : {};
+  }
   const date = lastModifiedFor(route);
   return date ? { lastModified: date } : {};
 }
@@ -69,9 +76,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
   const italianRoutes = Object.keys(italianSlugs).map((path) => ({
     url: italianUrl(path),
-    ...lastModified(path),
+    ...lastModified(path, "it"),
     changeFrequency: "weekly" as const,
-    priority: path === "/" ? 1 : 0.8,
+    priority: path === "/" ? 1 : path.startsWith("/blog/") ? 0.7 : path === "/blog" ? 0.9 : 0.8,
     ...alternatesFor(path),
   }));
   const productRoutes = productPortfolio
@@ -87,6 +94,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(post.updated),
     changeFrequency: "monthly" as const,
     priority: 0.7,
+    ...alternatesFor(`/blog/${post.slug}`),
   }));
 
   return [...staticRoutes, ...italianRoutes, ...productRoutes, ...blogRoutes];

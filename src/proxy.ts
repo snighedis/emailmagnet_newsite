@@ -11,7 +11,7 @@ import { englishToItalianPath, italianToEnglishPath } from "@/i18n/slugs";
  *   /about            -> rewrite  /en/about        (URL stays /about)
  *   /it/chi-siamo     -> rewrite  /it/about
  *   /it/about         -> 308      /it/chi-siamo    (one URL per page)
- *   /it/blog          -> pass     (en-only) layout -> 404
+ *   /it/docs          -> pass     (en-only) layout -> 404
  *   /en/about         -> 308      /about           (/en is never public)
  *   /fr/x             -> rewrite  /en/fr/x         -> no route -> global 404
  *   /  (Italian)      -> 307      /it

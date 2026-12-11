@@ -19,6 +19,10 @@ export const italianSlugs: Record<string, string> = {
   "/quote-software": "/software-preventivi",
   "/software-house-milan": "/software-house-milano",
   "/ai-consulting": "/consulenza-ai",
+  // The blog in Italian lists only the posts translated so far. A post is
+  // translated with its file in src/content/blog/it/ and its row here, together.
+  "/blog": "/blog",
+  "/blog/how-much-does-custom-software-cost": "/blog/quanto-costa-un-software-su-misura",
   "/privacy": "/privacy",
   "/terms": "/termini",
   "/cookies": "/cookie",

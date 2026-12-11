@@ -6,6 +6,7 @@ import { common as commonIt } from "./it/common";
 import { site as siteIt } from "./it/site";
 import { about as aboutEn, type AboutCopy } from "./en/about";
 import { ai as aiEn, type AiCopy } from "./en/ai";
+import { blog as blogEn, type BlogCopy } from "./en/blog";
 import { contact as contactEn, type ContactCopy } from "./en/contact";
 import { faq as faqEn, type FaqCopy } from "./en/faq";
 import { founder as founderEn, type FounderCopy } from "./en/founder";
@@ -14,6 +15,7 @@ import { milan as milanEn, type MilanCopy } from "./en/milan";
 import { quotes as quotesEn, type QuotesCopy } from "./en/quotes";
 import { about as aboutIt } from "./it/about";
 import { ai as aiIt } from "./it/ai";
+import { blog as blogIt } from "./it/blog";
 import { contact as contactIt } from "./it/contact";
 import { faq as faqIt } from "./it/faq";
 import { founder as founderIt } from "./it/founder";
@@ -54,11 +56,12 @@ export type PageCopy = {
   quotes: QuotesCopy;
   milan: MilanCopy;
   ai: AiCopy;
+  blog: BlogCopy;
 };
 
 const pages: Record<Locale, PageCopy> = {
-  en: { home: homeEn, about: aboutEn, founder: founderEn, contact: contactEn, faq: faqEn, quotes: quotesEn, milan: milanEn, ai: aiEn },
-  it: { home: homeIt, about: aboutIt, founder: founderIt, contact: contactIt, faq: faqIt, quotes: quotesIt, milan: milanIt, ai: aiIt },
+  en: { home: homeEn, about: aboutEn, founder: founderEn, contact: contactEn, faq: faqEn, quotes: quotesEn, milan: milanEn, ai: aiEn, blog: blogEn },
+  it: { home: homeIt, about: aboutIt, founder: founderIt, contact: contactIt, faq: faqIt, quotes: quotesIt, milan: milanIt, ai: aiIt, blog: blogIt },
 };
 
 export function getPageCopy(lang: Locale): PageCopy {
